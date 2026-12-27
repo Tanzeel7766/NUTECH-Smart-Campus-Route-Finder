@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2d">
+    <meta name="description" content="Explore shortest walking routes across a sample NUTECH campus with Breadth-First Search.">
+    <title>NUTECH Campus Navigator | BFS Route Finder</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="src/bfs.js" defer></script>
+    <script src="src/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="NUTECH Campus Navigator home">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span class="brand-copy">
+            <strong>NUTECH</strong>
+            <span>SMART CAMPUS</span>
+          </span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> ROUTE INTELLIGENCE <span class="topbar-divider">/</span> ALGORITHM LAB</div>
+        <a class="project-tag" href="#about">PBL PROJECT <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> ANALYSIS OF ALGORITHMS · SPRING 2025</p>
+            <h1>Find your way.<br><span>Understand the search.</span></h1>
+            <p class="hero-description">Explore the shortest campus route while Breadth-First Search reveals every step it takes.</p>
+          </div>
+          <div class="hero-algo" aria-label="Breadth-First Search">
+            <span class="algo-icon" aria-hidden="true">↗</span>
+            <span><strong>BREADTH-FIRST SEARCH</strong><small>UNWEIGHTED SHORTEST PATH</small></span>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="Campus route finder">
+          <div class="map-card panel">
+            <div class="panel-heading map-heading">
+              <div>
+                <p class="section-kicker">01 <span>·</span> CAMPUS NETWORK</p>
+                <h2>Explore the campus</h2>
+              </div>
+              <div class="map-legend" aria-label="Map legend">
+                <span><i class="legend-dot legend-start"></i> START</span>
+                <span><i class="legend-dot legend-destination"></i> DESTINATION</span>
+                <span><i class="legend-line"></i> ROUTE</span>
+              </div>
+            </div>
+            <div class="map-wrap">
+              <svg id="campus-map" class="campus-map" viewBox="0 0 800 440" role="img" aria-label="Illustrative map of campus locations and connecting paths">
+                <defs>
+                  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#e9eef4" stroke-width="1"/>
+                  </pattern>
+                  <filter id="node-shadow" x="-80%" y="-80%" width="260%" height="260%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#17304d" flood-opacity=".12"/>
+                  </filter>
+                </defs>
+                <rect width="800" height="440" rx="14" fill="#f8fafc"/>
+                <rect width="800" height="440" rx="14" fill="url(#grid)"/>
+                <g id="map-edges"></g>
+                <g id="map-nodes"></g>
+              </svg>
+              <div class="map-stamp" aria-hidden="true"><span>NU</span><small>ISLAMABAD<br>PAKISTAN</small></div>
+            </div>
+            <div class="map-footer">
+              <span><i class="legend-dot legend-neutral"></i> Select any two locations to plan a route</span>
+              <span class="map-scale"><span></span> CAMPUS WALKWAYS</span>
+            </div>
+          </div>
+
+          <aside class="route-column">
+            <section class="route-card panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">02 <span>·</span> PLAN A ROUTE</p>
+                  <h2>Where to?</h2>
+                </div>
+                <span class="step-badge">BFS</span>
+              </div>
+              <label class="field-label" for="source-select">STARTING POINT</label>
+              <div class="select-wrap start-select">
+                <span class="select-icon" aria-hidden="true">◎</span>
+                <select id="source-select" aria-label="Starting point"></select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </div>
+              <div class="route-connector"><span></span><i aria-hidden="true">↓</i><span></span></div>
+              <label class="field-label" for="destination-select">DESTINATION</label>
+              <div class="select-wrap destination-select">
+                <span class="select-icon" aria-hidden="true">◇</span>
+                <select id="destination-select" aria-label="Destination"></select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </div>
+              <button id="find-route" class="button button-primary" type="button"><span>Find shortest route</span><span aria-hidden="true">↗</span></button>
+              <div class="route-actions">
+                <button id="step-route" class="button button-secondary" type="button" disabled><span aria-hidden="true">▷</span> Next step</button>
+                <button id="reset-route" class="button button-reset" type="button"><span aria-hidden="true">↺</span> Reset</button>
+              </div>
+              <div class="speed-row">
+                <label for="speed-select">ANIMATION SPEED</label>
+                <select id="speed-select" aria-label="Animation speed">
+                  <option value="900">Relaxed</option>
+                  <option value="500" selected>Normal</option>
+                  <option value="200">Fast</option>
+                </select>
+              </div>
+              <p id="route-message" class="route-message" role="status" aria-live="polite">Choose a start and destination to begin your search.</p>
+            </section>
+
+            <section class="stats-card panel" aria-label="Search results">
+              <div class="stats-heading">
+                <p class="section-kicker">03 <span>·</span> SEARCH SUMMARY</p>
+                <span id="search-status" class="status-pill">READY</span>
+              </div>
+              <div class="stats-grid">
+                <div class="stat"><strong id="path-length">—</strong><span>PATH LENGTH <small>EDGES</small></span></div>
+                <div class="stat"><strong id="execution-time">—</strong><span>EXECUTION <small>MS</small></span></div>
+                <div class="stat"><strong id="visited-count">0</strong><span>VISITED <small>NODES</small></span></div>
+              </div>
+              <div class="result-route" id="result-route" aria-label="Shortest route"></div>
+            </section>
+          </aside>
+        </section>
+
+        <section class="lower-grid" aria-label="Algorithm activity">
+          <section class="activity-card panel">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker">04 <span>·</span> LIVE EXPLORATION</p><h2>Search activity</h2></div>
+              <span class="activity-live"><i></i> LIVE</span>
+            </div>
+            <div id="activity-log" class="activity-log" aria-live="polite">
+              <div class="empty-activity"><span aria-hidden="true">⌁</span><p>Your BFS traversal will appear here.</p><small>Start a search to watch the queue expand.</small></div>
+            </div>
+          </section>
+          <section class="queue-card panel">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker">05 <span>·</span> FIFO DATA STRUCTURE</p><h2>Queue &amp; visited</h2></div>
+              <span class="queue-label">FRONT <span aria-hidden="true">→</span></span>
+            </div>
+            <div class="queue-content">
+              <p class="micro-label">QUEUE <span>FIRST IN, FIRST OUT</span></p>
+              <div id="queue-items" class="queue-items"><span class="queue-empty">Queue is empty</span></div>
+              <div class="queue-divider"></div>
+              <p class="micro-label">VISITED NODES <span id="visited-total">0</span></p>
+              <div id="visited-items" class="visited-items"><span class="queue-empty">No nodes visited yet</span></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="about" class="about-section">
+          <div class="about-heading">
+            <p class="section-kicker">THE ALGORITHM</p>
+            <h2>A shortest path, one layer at a time.</h2>
+            <p>BFS explores neighbors in increasing distance from the source. In an unweighted graph, the first time it reaches the destination is guaranteed to be a shortest route.</p>
+          </div>
+          <div class="learning-grid">
+            <article class="learning-card">
+              <span class="learning-number">01</span><h3>Pseudocode</h3>
+              <pre><code>BFS(graph, start, goal):
+  queue ← [start]
+  visited ← {start}
+  parent[start] ← null
+
+  while queue is not empty:
+    current ← dequeue()
+    if current = goal: break
+    for each neighbor of current:
+      if neighbor not in visited:
+        visited.add(neighbor)
+        parent[neighbor] ← current
+        enqueue(neighbor)
+
+  return reconstructPath(parent, goal)</code></pre>
+            </article>
+            <article class="learning-card dry-run-card">
+              <span class="learning-number">02</span><h3>Sample dry run</h3>
+              <p class="dry-run-route"><span>North Gate</span><i>→</i><span>Central Library</span></p>
+              <ol class="dry-run-list">
+                <li><span>Initialize</span><code>Queue [North Gate]</code></li>
+                <li><span>Visit</span><code>North Gate → Admin Block, Cafeteria</code></li>
+                <li><span>Expand</span><code>Admin Block → Central Library, Computing Lab</code></li>
+                <li><span>Reach goal</span><code>Library found at distance 2</code></li>
+              </ol>
+              <p class="dry-run-note">The Library is discovered from Admin Block in the next layer, giving a shortest route of two edges.</p>
+            </article>
+            <article class="learning-card justification-card">
+              <span class="learning-number">03</span><h3>Why BFS?</h3>
+              <p>This campus model treats every walkway as one equal-cost edge. FIFO queue order visits all nodes at distance <em>d</em> before any node at distance <em>d + 1</em>, so the first discovered route is shortest by number of edges.</p>
+              <div class="complexity">
+                <div><span>TIME COMPLEXITY</span><strong>O(V + E)</strong></div>
+                <div><span>AUXILIARY SPACE</span><strong>O(V)</strong></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer class="footer"><span>NU</span> NUTECH SMART CAMPUS ROUTE FINDER <i>·</i> ANALYSIS OF ALGORITHMS <span class="footer-right">DESIGNED FOR LEARNING</span></footer>
+    </div>
+  </body>
+</html>
